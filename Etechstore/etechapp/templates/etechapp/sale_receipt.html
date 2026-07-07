@@ -1,0 +1,68 @@
+{% extends 'etechapp/base.html' %}
+{% load currency_filters %}
+{% block content %}
+<div class="section" style="max-width:600px;margin:2rem auto;">
+    <div class="form-card">
+        <div style="text-align:center;border-bottom:2px solid var(--border);padding-bottom:1rem;margin-bottom:1rem;">
+            <h1 style="margin:0;font-size:1.5rem;">E-Tech Store</h1>
+            <p style="margin:0;color:var(--muted);font-size:0.9rem;">Receipt #{{ sale.id }}</p>
+        </div>
+        
+        <div style="margin-bottom:1.5rem;">
+            <table style="width:100%;border:none;">
+                <tr style="border:none;">
+                    <td style="border:none;">
+                        <strong>Product:</strong><br>
+                        {{ sale.product.name }}
+                    </td>
+                    <td style="border:none;text-align:right;">
+                        <strong>Date:</strong><br>
+                        {{ sale.created_at|date:'M d, Y' }}
+                    </td>
+                </tr>
+            </table>
+        </div>
+        
+        <table style="width:100%;border-collapse:collapse;margin-bottom:1.5rem;">
+            <thead>
+                <tr style="border-bottom:2px solid var(--border);">
+                    <th style="text-align:left;padding:0.5rem 0;">Description</th>
+                    <th style="text-align:right;padding:0.5rem 0;">Qty</th>
+                    <th style="text-align:right;padding:0.5rem 0;">Unit Price</th>
+                    <th style="text-align:right;padding:0.5rem 0;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr style="border-bottom:1px solid var(--border);">
+                    <td style="padding:0.75rem 0;">{{ sale.product.name }}</td>
+                    <td style="text-align:right;padding:0.75rem 0;">{{ sale.quantity }}</td>
+                    <td style="text-align:right;padding:0.75rem 0;">{{ sale.sale_price|ugx }}</td>
+                    <td style="text-align:right;padding:0.75rem 0;font-weight:600;">{{ sale.revenue|ugx }}</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <div style="background:var(--light-blue);padding:1rem;border-radius:0.75rem;margin-bottom:1.5rem;">
+            <table style="width:100%;border:none;">
+                <tr style="border:none;">
+                    <td style="border:none;"><strong>Subtotal:</strong></td>
+                    <td style="border:none;text-align:right;">{{ sale.revenue|ugx }}</td>
+                </tr>
+                <tr style="border:none;">
+                    <td style="border:none;"><strong>Cost:</strong></td>
+                    <td style="border:none;text-align:right;">{{ sale.quantity|add:sale.product.cost_price|mul:sale.quantity|ugx }}</td>
+                </tr>
+                <tr style="border-top:1px solid var(--border);padding-top:0.5rem;border:none;">
+                    <td style="border:none;"><strong>Profit:</strong></td>
+                    <td style="border:none;text-align:right;color:var(--success);font-weight:600;">{{ sale.profit|ugx }}</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div style="text-align:center;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:0.9rem;">
+            <p style="margin:0;">Thank you for your purchase!</p>
+            <button class="button" onclick="window.print();" style="margin-top:1rem;">Print Receipt</button>
+        </div>
+    </div>
+</div>
+{% endblock %}

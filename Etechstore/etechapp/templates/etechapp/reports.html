@@ -1,0 +1,93 @@
+{% extends 'etechapp/base.html' %}
+{% load currency_filters %}
+{% block content %}
+<div class="section">
+    <h1 class="page-title">Reports</h1>
+    <p style="color:var(--muted);">Financial, sales, and inventory reports</p>
+</div>
+
+<div class="section card-grid">
+    <div class="card blue">
+        <h2>Daily Income</h2>
+        <p>{{ daily_income|ugx }}</p>
+    </div>
+    <div class="card orange">
+        <h2>Weekly Income</h2>
+        <p>{{ weekly_income|ugx }}</p>
+    </div>
+    <div class="card green">
+        <h2>Monthly Income</h2>
+        <p>{{ monthly_income|ugx }}</p>
+    </div>
+    <div class="card green">
+        <h2>Total Profit</h2>
+        <p>{{ profit|ugx }}</p>
+    </div>
+    <div class="card blue">
+        <h2>Total Loss</h2>
+        <p>{{ loss|ugx }}</p>
+    </div>
+    <div class="card orange">
+        <h2>Remaining Stock Value</h2>
+        <p>{{ stock_value|ugx }}</p>
+    </div>
+</div>
+
+<div class="section card">
+    <h2 style="margin-top:0;">Top Selling Products</h2>
+    {% if best_sellers %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Units Sold</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in best_sellers %}
+                        <tr>
+                            <td>{{ item.product__name }}</td>
+                            <td><span class="badge ok">{{ item.total_sold }}</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No sales data available.</p>
+    {% endif %}
+</div>
+
+<div class="section card">
+    <h2 style="margin-top:0;">Products Running Out of Stock</h2>
+    {% if low_stock %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Current Qty</th>
+                        <th>Reorder Level</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in low_stock %}
+                        <tr>
+                            <td>{{ product.name }}</td>
+                            <td>{% if product.category %}{{ product.category.name }}{% else %}Uncategorized{% endif %}</td>
+                            <td>{{ product.quantity }}</td>
+                            <td>{{ product.reorder_level }}</td>
+                            <td><span class="badge low">LOW</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>All products are adequately stocked.</p>
+    {% endif %}
+</div>
+{% endblock %}

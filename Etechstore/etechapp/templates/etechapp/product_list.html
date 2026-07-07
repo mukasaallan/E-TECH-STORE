@@ -1,0 +1,51 @@
+{% extends 'etechapp/base.html' %}
+{% load currency_filters %}
+{% block content %}
+<div class="section">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+        <div>
+            <h1 class="page-title">Products</h1>
+            <p style="color:var(--muted);">Manage item stock and pricing for the store.</p>
+        </div>
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
+                <form method="get" style="display:flex;gap:0.5rem;align-items:center;">
+                    <input type="search" name="q" class="form-control" value="{{ query }}" placeholder="Search products" style="max-width:240px;" />
+                    <button class="button" type="submit" style="padding:0.75rem 1rem;">Search</button>
+                </form>
+                <a class="button" href="{% url 'product_create' %}">Add product</a>
+            </div>
+            <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Quantity</th>
+                <th>Cost</th>
+                <th>Sale price</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+                <tr>
+                    <td>{{ product.name }}</td>
+                    <td>{% if product.category %}{{ product.category.name }}{% else %}Uncategorized{% endif %}</td>
+                    <td>{{ product.quantity }}</td>
+                    <td>{{ product.cost_price|ugx }}</td>
+                    <td>{{ product.sale_price|ugx }}</td>
+                    <td>
+                        <span class="badge {{ product.status|lower }}">{{ product.status }}</span>
+                    </td>
+                    <td>
+                        <a class="button secondary" href="{% url 'product_edit' product.pk %}" style="padding:0.45rem 0.85rem;">Edit</a>
+                        <a class="button secondary" href="{% url 'product_delete' product.pk %}" style="padding:0.45rem 0.85rem;background:#f8d7da;color:#842029;border-color:#f5c2c7;">Delete</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="7" style="padding:1.5rem;">No products have been added yet.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

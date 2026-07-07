@@ -1,0 +1,57 @@
+{% extends 'etechapp/base.html' %}
+{% block content %}
+<div class="section">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+        <div>
+            <h1 class="page-title">Add stock</h1>
+            <p style="color:var(--muted);">Increase inventory levels and track incoming items.</p>
+        </div>
+    </div>
+</div>
+
+<div class="section form-card">
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <p style="color:#dc2626;margin:0.5rem 0 0;font-size:0.92rem;">{{ field.errors|striptags }}</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+        <button class="button" type="submit">Add stock</button>
+    </form>
+</div>
+
+<div class="section card">
+    <h2 style="margin-top:0;">Recent restock entries</h2>
+    {% if recent_stock %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Note</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in recent_stock %}
+                        <tr>
+                            <td>{{ entry.product.name }}</td>
+                            <td>{{ entry.quantity }}</td>
+                            <td>{{ entry.note|default:'—' }}</td>
+                            <td>{{ entry.created_at|date:'M d, Y H:i' }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No stock additions recorded yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

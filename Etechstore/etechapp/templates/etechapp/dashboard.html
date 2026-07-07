@@ -1,0 +1,100 @@
+{% extends 'etechapp/base.html' %}
+{% load currency_filters %}
+{% block content %}
+<div class="section">
+    <h1 class="page-title">Dashboard</h1>
+    <div class="card-grid">
+        <a href="{% url 'category_list' %}" class="card blue card-link">
+            <h2>Categories</h2>
+            <p>{{ categories.count }}</p>
+        </a>
+        <a href="{% url 'sale_list' %}" class="card orange card-link">
+            <h2>Daily sales</h2>
+            <p>{{ daily_sales_total|ugx }}</p>
+        </a>
+        <a href="{% url 'sale_list' %}" class="card green card-link">
+            <h2>Monthly profit</h2>
+            <p>{{ monthly_profit_total|ugx }}</p>
+        </a>
+        <a href="{% url 'sale_list' %}" class="card blue card-link">
+            <h2>Sold profit</h2>
+            <p>{{ sold_profit_total|ugx }}</p>
+        </a>
+        <a href="{% url 'product_list' %}" class="card orange card-link">
+            <h2>Estimated loss</h2>
+            <p>{{ loss_total|ugx }}</p>
+        </a>
+        <a href="{% url 'product_list' %}" class="card green card-link">
+            <h2>Units left in stock</h2>
+            <p>{{ total_units_left }}</p>
+        </a>
+    </div>
+</div>
+
+<div class="section low-stock-section">
+    <div class="card">
+        <h2 style="margin-bottom:1rem;">Low stock items</h2>
+        {% if low_stock %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Qty</th>
+                            <th>Reorder level</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in low_stock %}
+                            <tr>
+                                <td>{{ product.name }}</td>
+                                <td>{% if product.category %}{{ product.category.name }}{% else %}Uncategorized{% endif %}</td>
+                                <td>{{ product.quantity }}</td>
+                                <td>{{ product.reorder_level }}</td>
+                                <td><span class="badge low">LOW</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No products are currently below the reorder threshold.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card-grid">
+    <div class="card">
+        <h2>Recent sales</h2>
+        {% if recent_sales %}
+            <ul style="list-style:none;padding:0;margin:0;">
+                {% for sale in recent_sales %}
+                    <li style="margin-bottom:0.75rem;">
+                        <strong>{{ sale.product.name }}</strong> sold x{{ sale.quantity }}
+                        <br><small style="color:var(--muted);">{{ sale.created_at|date:'M d, Y H:i' }}</small>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No recent sales.</p>
+        {% endif %}
+    </div>
+    <div class="card">
+        <h2>Recent stock additions</h2>
+        {% if recent_stock %}
+            <ul style="list-style:none;padding:0;margin:0;">
+                {% for entry in recent_stock %}
+                    <li style="margin-bottom:0.75rem;">
+                        <strong>{{ entry.product.name }}</strong> +{{ entry.quantity }}
+                        <br><small style="color:var(--muted);">{{ entry.created_at|date:'M d, Y H:i' }}</small>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No recent stock entries.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

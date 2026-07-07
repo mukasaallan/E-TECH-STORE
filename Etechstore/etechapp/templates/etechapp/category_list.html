@@ -1,0 +1,58 @@
+{% extends 'etechapp/base.html' %}
+{% block content %}
+<div class="section">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+        <div>
+            <h1 class="page-title">Categories</h1>
+            <p style="color:var(--muted);">Organize products by category and manage the store hierarchy.</p>
+        </div>
+    </div>
+</div>
+
+<div class="section form-card">
+    <h2 style="margin-top:0;">Create new category</h2>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <p style="color:#dc2626;margin:0.5rem 0 0;font-size:0.92rem;">{{ field.errors|striptags }}</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+        <button class="button" type="submit">Save category</button>
+    </form>
+</div>
+
+<div class="section table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Products</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for category in categories %}
+                <tr>
+                    <td>{{ category.name }}</td>
+                    <td>{{ category.description|default:'—' }}</td>
+                    <td>{{ category.product_count }}</td>
+                    <td>
+                        <a class="button secondary" href="{% url 'category_edit' category.pk %}" style="padding:0.45rem 0.85rem;">Edit</a>
+                        <a class="button secondary" href="{% url 'category_delete' category.pk %}" style="padding:0.45rem 0.85rem;background:#f8d7da;color:#842029;border-color:#f5c2c7;">Delete</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="4" style="padding:1.5rem;">No categories created yet.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

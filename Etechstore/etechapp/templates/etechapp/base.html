@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Tech Store Inventory</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        :root {
+            --bg: #F8FAFC;
+            --surface: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --primary: #1E3A8A;
+            --primary-dark: #1e2d5f;
+            --accent-color: #10B981;
+            --accent-color-dark: #059669;
+            --secondary: #64748B;
+            --danger: #dc2626;
+            --success: #16a34a;
+            --border: #e5e7eb;
+            --light-blue: #d1fae5;
+            --orange: #fff4e6;
+            --green: #ecfdf5;
+            font-family: 'Inter', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #d1fae5 0%, #f1f5f9 40%, #F8FAFC 100%);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .theme-toggle,
+        .settings-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: var(--text);
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .theme-toggle:hover,
+        .settings-toggle:hover {
+            transform: translateY(-1px);
+            background: #eff6ff;
+        }
+
+        .settings-panel {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            width: min(360px, calc(100% - 3rem));
+            max-height: calc(100vh - 3rem);
+            overflow: auto;
+            padding: 1.25rem;
+            border-radius: 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            box-shadow: 0 18px 36px rgba(15, 23, 42, 0.14);
+            transform: translateX(120%);
+            transition: transform 0.25s ease;
+            z-index: 20;
+        }
+
+        .settings-panel.open {
+            transform: translateX(0);
+        }
+
+        .settings-panel h2 {
+            margin-top: 0;
+            font-size: 1.1rem;
+        }
+
+        .settings-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .settings-row label {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .settings-input {
+            min-width: 140px;
+        }
+
+        .settings-panel-close {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            cursor: pointer;
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+        }
+
+        .container {
+            width: min(1200px, 100% - 2rem);
+            margin: 0 auto;
+            padding: 2rem 0 4rem;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .profile-avatar {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary), var(--accent-color));
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(30, 58, 138, 0.2);
+            flex-shrink: 0;
+        }
+
+        .profile-avatar span {
+            color: #ffffff;
+        }
+
+        .brand span {
+            color: var(--primary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .nav a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            border-radius: 999px;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .nav a:hover {
+            transform: translateY(-1px);
+            background: #eff6ff;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card {
+            padding: 1.25rem;
+            border-radius: 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        }
+
+        .card.card-link {
+            display: block;
+            color: inherit;
+        }
+
+        .card.card-link:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 14px 40px rgba(15, 23, 42, 0.12);
+            background: rgba(255, 255, 255, 0.95);
+            text-decoration: none;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 14px 40px rgba(15, 23, 42, 0.12);
+        }
+
+        .card.blue { background: var(--light-blue); }
+        .card.orange { background: var(--orange); }
+        .card.green { background: var(--green); }
+
+        .card h2 {
+            margin: 0 0 0.75rem;
+            font-size: 1rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .card p {
+            margin: 0;
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 720px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .badge.ok { background: var(--success); }
+        .badge.low { background: var(--danger); }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.85rem 1.1rem;
+            border-radius: 999px;
+            border: none;
+            background: var(--accent-color);
+            color: #fff;
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .button:hover {
+            transform: translateY(-1px);
+            background: var(--accent-color-dark);
+        }
+
+        .button.secondary {
+            background: #e5e7eb;
+            color: var(--text);
+        }
+
+        .page-title {
+            margin: 0 0 1rem;
+            font-size: 1.75rem;
+            letter-spacing: -0.02em;
+        }
+
+        .theme-dark {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .theme-dark .container {
+            background: transparent;
+        }
+
+        .theme-dark .card,
+        .theme-dark .form-card,
+        .theme-dark .table-wrapper,
+        .theme-dark .settings-panel {
+            background: #111827;
+            border-color: #1f2937;
+            color: #e2e8f0;
+        }
+
+        .theme-dark .nav a,
+        .theme-dark .theme-toggle,
+        .theme-dark .settings-toggle,
+        .theme-dark .settings-panel-close {
+            background: #111827;
+            border-color: #1f2937;
+            color: #e2e8f0;
+        }
+
+        .theme-dark input,
+        .theme-dark select,
+        .theme-dark textarea {
+            background: #111827;
+            border-color: #1f2937;
+            color: #e2e8f0;
+        }
+
+        .theme-dark .badge.ok { background: #22c55e; }
+        .theme-dark .badge.low { background: #ef4444; }
+
+        .accent-blue { --accent-color: #1E3A8A; --accent-color-dark: #1e2d5f; }
+        .accent-orange { --accent-color: #10B981; --accent-color-dark: #059669; }
+        .accent-green { --accent-color: #64748B; --accent-color-dark: #475569; }
+
+        .hide-low-stock .low-stock-section {
+            display: none;
+        }
+
+        .section {
+            margin-bottom: 2rem;
+        }
+
+        .form-card {
+            padding: 1.5rem;
+            border-radius: 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.45rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border-radius: 0.85rem;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--text);
+            font: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: 2px solid rgba(37, 99, 235, 0.3);
+            background: #ffffff;
+        }
+
+        .alert {
+            padding: 1rem 1.25rem;
+            border-radius: 0.85rem;
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+            margin-bottom: 1rem;
+        }
+
+        .messages {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .message {
+            padding: 1rem 1.25rem;
+            border-radius: 0.85rem;
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 1.5rem 0 0;
+            color: var(sold  );
+        }
+
+        @media (max-width: 768px) {
+            .header, .card-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="brand">
+                <div class="profile-avatar" aria-label="Profile picture placeholder">
+                    <img src="../static/" alt="">
+                </div>
+                <div>
+                    E-Tech Store<br>
+                    <small style="font-weight:400;color:var(--muted);">All Electronic Accessories.</small>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <nav class="nav">
+                    <a href="{% url 'dashboard' %}"><i class="fa-solid fa-chart-line"></i>Dashboard</a>
+                    <a href="{% url 'product_list' %}"><i class="fa-solid fa-boxes-stacked"></i>Products</a>
+                    <a href="{% url 'category_list' %}"><i class="fa-solid fa-tags"></i>Categories</a>
+                    <a href="{% url 'stock_add' %}"><i class="fa-solid fa-truck-loading"></i>Stock</a>
+                    <a href="{% url 'sale_list' %}"><i class="fa-solid fa-dollar-sign"></i>Sales</a>
+                    <a href="{% url 'reports' %}"><i class="fa-solid fa-file-chart-column"></i>Reports</a>
+                </nav>
+                <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+                    {% if user.is_authenticated %}
+                        <a class="theme-toggle" href="{% url 'password_change' %}"><i class="fa-solid fa-key"></i>Change password</a>
+                        <a class="theme-toggle" href="{% url 'logout' %}"><i class="fa-solid fa-right-from-bracket"></i>Logout</a>
+                    {% else %}
+                        <a class="theme-toggle" href="{% url 'login' %}"><i class="fa-solid fa-right-to-bracket"></i>Login</a>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+
+        <footer class="footer">
+            <p>E-Tech Store system • Responsive inventory management for stock, sales, and profitability.</p>
+        </footer>
+    </div>
+
+    <aside class="settings-panel" id="settingsPanel" aria-hidden="true">
+        <button type="button" class="settings-panel-close" id="settingsClose"><i class="fa-solid fa-xmark"></i></button>
+        <h2>System preferences</h2>
+        <div class="settings-row">
+            <label for="themeMode">Theme mode</label>
+            <select id="themeMode" class="settings-input">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+            </select>
+        </div>
+        <div class="settings-row">
+            <label for="accentColor">Accent color</label>
+            <select id="accentColor" class="settings-input">
+                <option value="accent-blue">Blue</option>
+                <option value="accent-orange">Orange</option>
+                <option value="accent-green">Green</option>
+            </select>
+        </div>
+        <div class="settings-row">
+            <label for="showLowStock">Show low stock</label>
+            <select id="showLowStock" class="settings-input">
+                <option value="show">Show</option>
+                <option value="hide">Hide</option>
+            </select>
+        </div>
+    </aside>
+
+    <script>
+        const themeToggle = document.getElementById('themeToggle');
+        const settingsToggle = document.getElementById('settingsToggle');
+        const settingsPanel = document.getElementById('settingsPanel');
+        const settingsClose = document.getElementById('settingsClose');
+        const themeMode = document.getElementById('themeMode');
+        const accentColor = document.getElementById('accentColor');
+        const showLowStock = document.getElementById('showLowStock');
+
+        function applyPreferences() {
+            const mode = localStorage.getItem('etech-theme') || 'light';
+            const accent = localStorage.getItem('etech-accent') || 'accent-blue';
+            const lowStock = localStorage.getItem('etech-low-stock') || 'show';
+            document.body.classList.toggle('theme-dark', mode === 'dark');
+            document.body.classList.remove('accent-blue', 'accent-orange', 'accent-green');
+            document.body.classList.add(accent);
+            themeMode.value = mode;
+            accentColor.value = accent;
+            showLowStock.value = lowStock;
+            document.body.classList.toggle('hide-low-stock', lowStock === 'hide');
+        }
+
+        function savePreferences() {
+            localStorage.setItem('etech-theme', themeMode.value);
+            localStorage.setItem('etech-accent', accentColor.value);
+            localStorage.setItem('etech-low-stock', showLowStock.value);
+            applyPreferences();
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const current = document.body.classList.contains('theme-dark') ? 'dark' : 'light';
+            const next = current === 'dark' ? 'light' : 'dark';
+            localStorage.setItem('etech-theme', next);
+            applyPreferences();
+        });
+
+        settingsToggle.addEventListener('click', () => {
+            settingsPanel.classList.add('open');
+            settingsPanel.setAttribute('aria-hidden', 'false');
+        });
+
+        settingsClose.addEventListener('click', () => {
+            settingsPanel.classList.remove('open');
+            settingsPanel.setAttribute('aria-hidden', 'true');
+        });
+
+        themeMode.addEventListener('change', savePreferences);
+        accentColor.addEventListener('change', savePreferences);
+        showLowStock.addEventListener('change', savePreferences);
+
+        applyPreferences();
+    </script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{% extends 'etechapp/base.html' %}
+{% block content %}
+<div class="section">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+        <div>
+            <h1 class="page-title">Suppliers</h1>
+            <p style="color:var(--muted);">Manage supplier contacts and information.</p>
+        </div>
+        <a class="button" href="{% url 'supplier_create' %}">Add supplier</a>
+    </div>
+</div>
+
+<div class="section table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Contact Person</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for supplier in suppliers %}
+                <tr>
+                    <td><strong>{{ supplier.name }}</strong></td>
+                    <td>{{ supplier.contact_person|default:'—' }}</td>
+                    <td>{{ supplier.email|default:'—' }}</td>
+                    <td>{{ supplier.phone|default:'—' }}</td>
+                    <td>
+                        <a class="button secondary" href="{% url 'supplier_detail' supplier.pk %}" style="padding:0.45rem 0.85rem;">View</a>
+                        <a class="button secondary" href="{% url 'supplier_edit' supplier.pk %}" style="padding:0.45rem 0.85rem;">Edit</a>
+                        <a class="button secondary" href="{% url 'supplier_delete' supplier.pk %}" style="padding:0.45rem 0.85rem;background:#f8d7da;color:#842029;border-color:#f5c2c7;">Delete</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="5" style="padding:1.5rem;">No suppliers added yet.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

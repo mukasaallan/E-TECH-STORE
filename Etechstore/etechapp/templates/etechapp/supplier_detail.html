@@ -1,0 +1,51 @@
+{% extends 'etechapp/base.html' %}
+{% block content %}
+<div class="section">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+        <div>
+            <h1 class="page-title">{{ supplier.name }}</h1>
+            <p style="color:var(--muted);">Supplier details and contact information</p>
+        </div>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+            <a class="button" href="{% url 'supplier_edit' supplier.pk %}">Edit</a>
+            <a class="button secondary" href="{% url 'supplier_list' %}">Back to suppliers</a>
+        </div>
+    </div>
+</div>
+
+<div class="section">
+    <div class="card-grid">
+        <div class="card">
+            <h2>Contact Person</h2>
+            <p>{{ supplier.contact_person|default:'Not provided' }}</p>
+        </div>
+        <div class="card">
+            <h2>Email</h2>
+            <p><a href="mailto:{{ supplier.email }}" style="color:var(--primary);text-decoration:none;">{{ supplier.email|default:'Not provided' }}</a></p>
+        </div>
+        <div class="card">
+            <h2>Phone</h2>
+            <p><a href="tel:{{ supplier.phone }}" style="color:var(--primary);text-decoration:none;">{{ supplier.phone|default:'Not provided' }}</a></p>
+        </div>
+    </div>
+</div>
+
+{% if supplier.address %}
+<div class="section form-card">
+    <h2 style="margin-top:0;">Address</h2>
+    <p>{{ supplier.address }}</p>
+</div>
+{% endif %}
+
+{% if supplier.notes %}
+<div class="section form-card">
+    <h2 style="margin-top:0;">Notes</h2>
+    <p>{{ supplier.notes }}</p>
+</div>
+{% endif %}
+
+<div class="section" style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+    <a class="button" href="{% url 'supplier_edit' supplier.pk %}">Edit supplier</a>
+    <a class="button secondary" href="{% url 'supplier_delete' supplier.pk %}" onclick="return confirm('Delete this supplier?');" style="background:#f8d7da;color:#842029;border-color:#f5c2c7;">Delete supplier</a>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'etechapp/base.html' %}
+{% load currency_filters %}
+{% block content %}
+<div class="section">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+        <div>
+            <h1 class="page-title">Sales</h1>
+            <p style="color:var(--muted);">Record sales and automatically deduct stock.</p>
+        </div>
+    </div>
+</div>
+
+<div class="section form-card">
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <p style="color:#dc2626;margin:0.5rem 0 0;font-size:0.92rem;">{{ field.errors|striptags }}</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+        <button class="button" type="submit">Record sale</button>
+    </form>
+</div>
+
+<div class="section card">
+    <h2 style="margin-top:0;">Recent sales</h2>
+    {% if sales %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Total</th>
+                        <th>Profit</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in sales %}
+                        <tr>
+                            <td>{{ sale.product.name }}</td>
+                            <td>{{ sale.quantity }}</td>
+                            <td>{{ sale.revenue|ugx }}</td>
+                            <td>{{ sale.profit|ugx }}</td>
+                            <td>{{ sale.created_at|date:'M d, Y H:i' }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No sales recorded yet.</p>
+    {% endif %}
+</div>
+{% endblock %}
